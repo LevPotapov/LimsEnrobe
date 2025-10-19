@@ -1,0 +1,54 @@
+.container {
+  position: relative;
+  z-index: 20;
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+  border-bottom-left-radius: 16px;
+  border-bottom-right-radius: 16px;
+  background-color: #20368c;
+  align-items: center;
+  justify-content: center;
+}
+
+.avatarText {
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.menu {
+  position: absolute;
+  top: 40px;
+  right: 0px;
+  width: 180px;
+  background-color: #ffffff;
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+  overflow: hidden;
+  z-index: 25;
+}
+
+.menuItem {
+  height: 56px;
+  justify-content: center;
+  align-items: center;
+  padding-left: 14px;
+  padding-right: 14px;
+}
+
+.menuItemHover {
+  background-color: #eeeeee;
+}
+
+.menuItemText {
+  font-size: 14px;
+  color: #1a1a1a;
+  text-align: center;
+}

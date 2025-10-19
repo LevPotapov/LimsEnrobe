@@ -1,0 +1,33 @@
+.wrapper {
+  position: relative;
+}
+
+.header {
+  height: 48px;
+  padding-left: 12px;
+  padding-right: 12px;
+  background-color: #1a2d73;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 10;
+}
+
+.left {
+  flex-direction: row;
+  align-items: center;
+}
+
+.right {
+  align-items: center;
+}
+
+.overlay {
+  position: absolute;
+  top: 48px;
+  left: 0px;
+  right: 0px;
+  bottom: -1000px;
+  z-index: 5;
+  background-color: transparent;
+}

@@ -5,12 +5,20 @@
 #include "AutolinkedNativeModules.g.h"
 #include "ReactPackageProvider.h"
 
+#include <winrt/Windows.UI.ViewManagement.h>
+#include <winrt/Windows.UI.h>
+#include <winrt/Windows.ApplicationModel.Core.h>
+
 using namespace winrt;
 using namespace xaml;
 using namespace xaml::Controls;
 using namespace xaml::Navigation;
 
 using namespace Windows::ApplicationModel;
+using namespace Windows::UI::ViewManagement;
+using namespace Windows::UI;
+using namespace Windows::ApplicationModel::Core;
+
 namespace winrt::LimsEnrobe::implementation
 {
 /// <summary>
@@ -51,7 +59,41 @@ App::App() noexcept
 void App::OnLaunched(activation::LaunchActivatedEventArgs const& e)
 {
     super::OnLaunched(e);
-
+    
+    try {
+        auto titleBar = ApplicationView::GetForCurrentView().TitleBar();
+        
+        // Цвета
+        Color backgroundColor = ColorHelper::FromArgb(255, 32, 54, 140);  // Синий #20368c
+        Color foregroundColor = ColorHelper::FromArgb(255, 255, 255, 255); // Белый
+        Color buttonBgColor = ColorHelper::FromArgb(255, 32, 54, 140);    // ← ТОТ ЖЕ СИНИЙ
+        Color hoverBg = ColorHelper::FromArgb(255, 26, 45, 115);    // ← Темно-синий #1a2d73
+        Color pressedBg = ColorHelper::FromArgb(255, 21, 36, 88);   // ← Еще темнее #152458
+    
+        // Title bar фон и текст
+        titleBar.BackgroundColor(backgroundColor);
+        titleBar.ForegroundColor(foregroundColor);
+        
+        // Кнопки - СИНИЙ фон (тот же что и bar), белые иконки
+        titleBar.ButtonBackgroundColor(buttonBgColor);  // ← СИНИЙ
+        titleBar.ButtonForegroundColor(foregroundColor);
+        
+        // При наведении - СЕРЫЙ фон
+        titleBar.ButtonHoverBackgroundColor(hoverBg);  // ← СЕРЫЙ
+        titleBar.ButtonHoverForegroundColor(foregroundColor);
+        
+        // При нажатии - темнее серый
+        titleBar.ButtonPressedBackgroundColor(pressedBg);  // ← ТЕМНО-СЕРЫЙ
+        titleBar.ButtonPressedForegroundColor(foregroundColor);
+        
+        // Неактивное окно - тот же синий
+        titleBar.InactiveBackgroundColor(backgroundColor);
+        titleBar.InactiveForegroundColor(foregroundColor);
+        titleBar.ButtonInactiveBackgroundColor(buttonBgColor);  // ← СИНИЙ
+        titleBar.ButtonInactiveForegroundColor(foregroundColor);
+    } catch (...) {
+    }
+  
     Frame rootFrame = Window::Current().Content().as<Frame>();
     rootFrame.Navigate(xaml_typename<MainPage>(), box_value(e.Arguments()));
 }

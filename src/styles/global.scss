@@ -1,0 +1,29 @@
+.container {
+  flex: 1;
+  padding-left: 20;
+  padding-right: 20;
+  padding-top: 20;
+  padding-bottom: 20;
+}
+
+.centerContent {
+  justify-content: center;
+  align-items: center;
+}
+
+.button {
+  height: 50;
+  border-left: 8;
+  border-right: 8;
+  border-top: 8;
+  border-bottom: 8;
+  justify-content: center;
+  align-items: center;
+  background-color: #007bff;
+}
+
+.buttonText {
+  color: white;
+  font-size: 16;
+  font-weight: 600;
+}

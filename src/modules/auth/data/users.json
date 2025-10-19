@@ -1,0 +1,11 @@
+{
+  "users": [
+    {
+      "id": "1",
+      "username": "LVP",
+      "password": "Azerty12354*",
+      "name": "Lev Potapov",
+      "role": "admin"
+    }
+  ]
+}
