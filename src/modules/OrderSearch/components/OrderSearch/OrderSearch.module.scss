@@ -1,0 +1,77 @@
+.wrapper {
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+}
+
+.card {
+  height: 480px;
+  width: 460px;
+  background-color: rgba(255, 255, 255, 0.9);
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
+  padding-top: 28px;
+  padding-bottom: 28px;
+  padding-left: 28px;
+  padding-right: 28px;
+}
+
+.title {
+  font-size: 20px;
+  color: #20368c;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 90px;
+}
+
+.form {
+  align-items: center;
+  justify-content: center;
+}
+
+.input {
+  height: 44px;
+  min-width: 280px;
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+  border-left-width: 1px;
+  border-right-width: 1px;
+  border-top-width: 1px;
+  border-bottom-width: 1px;
+  border-color: #ccd2e0;
+  padding-left: 14px;
+  padding-right: 14px;
+  padding-top: 10px;
+  margin-bottom: 70px;
+  background-color: #ffffff;
+  font-size: 16px;
+}
+
+.button {
+  height: 44px;
+  padding-left: 18px;
+  padding-right: 18px;
+  background-color: #20368c;
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+  align-items: center;
+  justify-content: center;
+}
+
+.buttonText {
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.error {
+  margin-top: 12px;
+  color: #b00020;
+  text-align: center;
+}

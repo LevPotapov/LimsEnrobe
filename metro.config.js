@@ -19,6 +19,13 @@ const config = {
       /.*\.ProjectImports\.zip/,
     ]),
     sourceExts: ['jsx', 'js', 'ts', 'tsx', 'json', 'scss', 'sass'],
+    extraNodeModules: {
+      fs: require.resolve('@dr.pogodin/react-native-fs'),
+      assert: require.resolve('assert/'),
+      path: require.resolve('path-browserify'),
+      stream: require.resolve('stream-browserify'),
+      constants: require.resolve('constants-browserify'),
+    },
   },
   transformer: {
     babelTransformerPath: require.resolve('react-native-sass-transformer'),

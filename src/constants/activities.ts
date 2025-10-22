@@ -1,4 +1,4 @@
-import Activity from '../types/activity';
+import Activity from '../modules/ActivitySelection/types/activity';
 
 const ACTIVITIES: Activity[] = [
   {

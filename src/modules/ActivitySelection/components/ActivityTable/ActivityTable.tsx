@@ -1,6 +1,6 @@
 import React from 'react';
 import {View, Text} from 'react-native';
-import ACTIVITIES from '../../constants/activities';
+import ACTIVITIES from '../../../../constants/activities';
 import ActivityCard from '../../ui/ActivityCard/ActivityCard';
 import styles from './ActivityTable.module.scss';
 
