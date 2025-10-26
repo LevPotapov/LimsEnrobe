@@ -1,23 +1,67 @@
 import React from 'react';
 import {View, Text} from 'react-native';
-import {FoundOrderSamples} from '../../../../types/sample';
+import {useRoute} from '@react-navigation/native';
 import styles from './Sample.module.scss';
+import useOrderStore from '../../../../store/orderStore';
+import SampleNextButton from '../../ui/SampleNextButton/SampleNextButton';
+import MasticActivity from '../MasticActivity/MasticActivity';
+import GranulateActivity from '../GranulateActivity/GranulateActivity';
+import CalcinationActivity from '../CalcinationActivity/CalcinationActivity';
+import CleaningActivity from '../CleaningActivity/CleaningActivity';
 
-type SampleProps = {
-  result: FoundOrderSamples;
-};
+const Sample = () => {
+  const route = useRoute<any>();
+  const activityId = route?.params?.activityId;
 
-const Sample = ({result}: SampleProps) => {
-  const current = result.samples[result.selectedIndex];
+  const {currentOrder, selectedSample, setSelectedSample, clear} =
+    useOrderStore();
+  if (!currentOrder) return null;
+
+  const sample = currentOrder.samples[selectedSample];
+  const pageNumber = (() => {
+    const suffixMatch = sample.sheet.match(/-(\d+)$/);
+    return suffixMatch ? suffixMatch[1] : sample.sheet;
+  })();
+
+  const handleNext = () => {
+    const lastIndex = currentOrder.samples.length - 1;
+    if (selectedSample >= lastIndex) {
+      clear();
+    } else {
+      setSelectedSample(selectedSample + 1);
+    }
+  };
+
+  const renderActivity = () => {
+    switch (activityId) {
+      case 'preparation-mastic':
+        return <MasticActivity />;
+      case 'preparation-granulats':
+        return <GranulateActivity />;
+      case 'calcination':
+        return <CalcinationActivity />;
+      case 'nettoyage-calci':
+        return <CleaningActivity />;
+      default:
+        return null;
+    }
+  };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Échantillon</Text>
-      <Text style={styles.meta}>Fichier: {result.fileName}</Text>
-      <Text style={styles.meta}>
-        Feuille: {current.sheetName} (N° {current.suffix})
-      </Text>
-      <Text style={styles.content}>Données du premier échantillon.</Text>
+    <View style={styles.wrapper}>
+      <View style={styles.card}>
+        <View style={styles.headerRow}>
+          <View style={styles.headerTitles}>
+            <Text style={styles.title}>Echantillon {pageNumber}</Text>
+            <Text style={styles.subtitle}>
+              Commande {currentOrder.orderNumber}
+            </Text>
+          </View>
+          <SampleNextButton onPress={handleNext} />
+        </View>
+
+        {renderActivity()}
+      </View>
     </View>
   );
 };

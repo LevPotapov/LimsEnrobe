@@ -1,6 +1,5 @@
-import React from 'react';
-import styles from './PreviewScreen.scss';
 import {View, Text} from 'react-native';
+import styles from './PreviewScreen.scss';
 
 const PreviewScreen = () => {
   return (

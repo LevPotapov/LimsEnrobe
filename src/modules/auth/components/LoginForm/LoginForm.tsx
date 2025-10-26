@@ -1,6 +1,6 @@
 import {useCursor} from '@levpotapov/react-native-windows-cursor';
 import {useNavigation} from '@react-navigation/native';
-import React, {useState} from 'react';
+import {useState} from 'react';
 import {View, Text, TextInput, TouchableOpacity, Alert} from 'react-native';
 import useAuth from '../../../../hooks/useAuth';
 import styles from './LoginForm.module.scss';
@@ -93,7 +93,7 @@ const LoginForm: React.FC = () => {
         </TouchableOpacity>
 
         <View style={styles.versionContainer}>
-          <Text style={styles.versionText}>version 1.0.0</Text>
+          <Text style={styles.versionText}>demo version</Text>
         </View>
       </View>
     </View>

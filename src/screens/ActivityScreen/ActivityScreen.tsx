@@ -1,40 +1,40 @@
-import React, {useState} from 'react';
 import {View, Text} from 'react-native';
 import {useRoute} from '@react-navigation/native';
 import {OrderSearch} from '../../modules/OrderSearch';
 import {Sample} from '../../modules/Sample';
-import {FoundOrderSamples} from '../../types/sample';
 import ACTIVITIES from '../../constants/activities';
 import styles from './ActivityScreen.module.scss';
+import useOrderStore from '../../store/orderStore';
 
 const ActivityScreen = () => {
   const route = useRoute<any>();
   const {activityId} = route.params;
 
-  const [found, setFound] = useState<FoundOrderSamples | null>(null);
+  const {currentOrder} = useOrderStore();
 
   const activity = ACTIVITIES.find(a => a.id === activityId);
   const activityTitle = activity?.title ?? activityId;
 
   const isOrderActivity =
     activityId === 'preparation-mastic' ||
+    activityId === 'calcination' ||
     activityId === 'preparation-granulats' ||
     activityId === 'nettoyage-calci';
 
-  if (isOrderActivity && !found) {
+  if (isOrderActivity && !currentOrder) {
     return (
       <View style={styles.container}>
         <Text style={styles.activityTitle}>{activityTitle}</Text>
-        <OrderSearch onFound={setFound} />
+        <OrderSearch />
       </View>
     );
   }
 
-  if (isOrderActivity && found) {
+  if (isOrderActivity && currentOrder) {
     return (
       <View style={styles.container}>
         <Text style={styles.activityTitle}>{activityTitle}</Text>
-        {found && <Sample result={found} />}
+        <Sample />
       </View>
     );
   }

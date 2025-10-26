@@ -3,6 +3,7 @@ interface Activity {
   title: string;
   icon: string;
   color: string;
+  iconSet?: 'MaterialIcons' | 'MaterialCommunityIcons';
 }
 
 export default Activity;

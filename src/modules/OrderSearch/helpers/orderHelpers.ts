@@ -1,7 +1,6 @@
 import * as RNFS from '@dr.pogodin/react-native-fs';
 import * as XLSX from 'xlsx';
 import {EXCEL_EXTENSIONS} from '../constants/paths';
-import {SampleSheet} from '../../../types/sample';
 
 const isExcelFile = (fileName: string): boolean => {
   const lowerFileName = fileName.toLowerCase();
@@ -39,24 +38,23 @@ const readExcelFile = async (filePath: string): Promise<XLSX.WorkBook> => {
   return XLSX.read(bytes, {type: 'array'});
 };
 
-const getSortedSampleSheets = (workbook: XLSX.WorkBook): SampleSheet[] => {
+const getSortedSampleSheets = (workbook: XLSX.WorkBook): string[] => {
   const sheetNames = workbook.SheetNames;
-  const sampleSheets = sheetNames
+  const pairs = sheetNames
     .filter(sheetName => /^IT\d+-\d+$/.test(sheetName))
     .map(sheetName => {
       const numericSuffix = extractSuffixFromSheet(sheetName);
       return numericSuffix != null ? {sheetName, suffix: numericSuffix} : null;
     })
-    .filter((v): v is SampleSheet => Boolean(v));
+    .filter((v): v is {sheetName: string; suffix: number} => Boolean(v));
 
-  if (sampleSheets.length === 0) {
+  if (pairs.length === 0) {
     const firstSheetName = sheetNames[0];
-    return firstSheetName ? [{sheetName: firstSheetName, suffix: 0}] : [];
+    return firstSheetName ? [firstSheetName] : [];
   }
 
-  sampleSheets.sort((a, b) => a.suffix - b.suffix);
-
-  return sampleSheets;
+  pairs.sort((a, b) => a.suffix - b.suffix);
+  return pairs.map(p => p.sheetName);
 };
 
 const joinPath = (dir: string, name: string) =>

@@ -1,4 +1,3 @@
-import React from 'react';
 import {View, Text} from 'react-native';
 import ACTIVITIES from '../../../../constants/activities';
 import ActivityCard from '../../ui/ActivityCard/ActivityCard';

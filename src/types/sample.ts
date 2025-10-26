@@ -1,13 +1,41 @@
-type SampleSheet = {
-  sheetName: string;
-  suffix: number;
-};
-
-type FoundOrderSamples = {
+type SampleData = {
   filePath: string;
   fileName: string;
-  samples: SampleSheet[];
-  selectedIndex: number;
+  sheet: string;
+  masticPreparation: {
+    date: string | null;
+    operator: string | null;
+    archiveBox: string | null;
+    petriDish: string | null;
+    positions: string | null;
+  };
+  calcination: {
+    date: string | null;
+    operator: string | null;
+  };
+  postCalcinationCleaning: {
+    date: string | null;
+    operator: string | null;
+  };
+  granulatePreparation: {
+    date: string | null;
+    operator: string | null;
+    test1: {
+      petriDish: string | null;
+      positions: string | null;
+    };
+    test2: {
+      petriDish: string | null;
+      positions: string | null;
+    };
+  };
 };
 
-export type {SampleSheet, FoundOrderSamples};
+type OrderData = {
+  filePath: string;
+  fileName: string;
+  orderNumber: string;
+  samples: SampleData[];
+};
+
+export type {SampleData, OrderData};

@@ -1,15 +1,12 @@
-import React, {useState, useEffect, useRef} from 'react';
+import {useState, useEffect, useRef} from 'react';
 import {View, TextInput, Text, TouchableOpacity} from 'react-native';
 import {useCursor} from '@levpotapov/react-native-windows-cursor';
-import {FoundOrderSamples} from '../../../../types/sample';
 import styles from './OrderSearch.module.scss';
 import runOrderSearch from '../../usecases/runOrderSearch';
 
-type OrderSearchProps = {
-  onFound: (result: FoundOrderSamples) => void;
-};
+type OrderSearchProps = {};
 
-const OrderSearch: React.FC<OrderSearchProps> = ({onFound}) => {
+const OrderSearch: React.FC<OrderSearchProps> = () => {
   const [suffix, setSuffix] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -23,7 +20,7 @@ const OrderSearch: React.FC<OrderSearchProps> = ({onFound}) => {
   }, []);
 
   const handleSearch = () =>
-    runOrderSearch({suffix, onFound, setError, setLoading, abortRef});
+    runOrderSearch({suffix, setError, setLoading, abortRef});
 
   return (
     <View style={styles.wrapper}>

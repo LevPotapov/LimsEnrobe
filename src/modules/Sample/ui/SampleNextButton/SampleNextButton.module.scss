@@ -1,0 +1,30 @@
+.container {
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+
+.hint {
+  position: absolute;
+  left: -100px;
+  top: -15px;
+  right: -100px;
+  font-size: 12px;
+  color: #20368c;
+}
+
+.button {
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 8px;
+  padding-right: 8px;
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+}
+
+.icon {
+  font-size: 18px;
+  color: #20368c;
+}

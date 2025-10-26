@@ -1,9 +1,10 @@
-import React, {useState} from 'react';
+import {useState} from 'react';
 import {TouchableOpacity, Text} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {useCursor} from '@levpotapov/react-native-windows-cursor';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-import Activity from '../../types/activity';
+import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
+import Activity from '../../../../types/activity';
 import styles from './ActivityCard.module.scss';
 
 type ActivityCardProps = {
@@ -20,6 +21,11 @@ export default function ActivityCard({activity}: ActivityCardProps) {
       activityId: activity.id,
     });
   };
+
+  const IconComp =
+    activity.iconSet === 'MaterialCommunityIcons'
+      ? MaterialCommunityIcons
+      : MaterialIcons;
 
   return (
     <TouchableOpacity
@@ -40,9 +46,9 @@ export default function ActivityCard({activity}: ActivityCardProps) {
         setDefault();
         setHover(false);
       }}>
-      <MaterialIcons
+      <IconComp
         name={activity.icon}
-        size={40}
+        size={32}
         color={activity.color}
         style={styles.icon}
       />

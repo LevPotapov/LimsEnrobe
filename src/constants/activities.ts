@@ -1,6 +1,13 @@
-import Activity from '../modules/ActivitySelection/types/activity';
+import Activity from '../types/activity';
 
 const ACTIVITIES: Activity[] = [
+  {
+    id: 'verification-balance',
+    title: 'Vérification de balance',
+    icon: 'scale-balance',
+    iconSet: 'MaterialCommunityIcons',
+    color: '#20368c',
+  },
   {
     id: 'preparation-mastic',
     title: 'Préparation du mastic',
@@ -8,15 +15,21 @@ const ACTIVITIES: Activity[] = [
     color: '#20368c',
   },
   {
-    id: 'nettoyage-calci',
-    title: 'Nettoyage après calcination',
-    icon: 'cleaning-services',
+    id: 'calcination',
+    title: 'Mise en calcination',
+    icon: 'local-fire-department',
     color: '#20368c',
   },
   {
     id: 'temoin',
     title: 'Témoin',
     icon: 'assessment',
+    color: '#20368c',
+  },
+  {
+    id: 'nettoyage-calci',
+    title: 'Nettoyage après calcination',
+    icon: 'cleaning-services',
     color: '#20368c',
   },
   {
@@ -29,6 +42,12 @@ const ACTIVITIES: Activity[] = [
     id: 'blanc-process',
     title: 'Processus blanc',
     icon: 'biotech',
+    color: '#20368c',
+  },
+  {
+    id: 'save-changes',
+    title: 'Enregistrement des modifications',
+    icon: 'save',
     color: '#20368c',
   },
 ];

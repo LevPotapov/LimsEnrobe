@@ -1,4 +1,3 @@
-import React from 'react';
 import styles from './LoginScreen.module.scss';
 import {View, ImageBackground} from 'react-native';
 import {LoginForm} from '../../modules/auth';

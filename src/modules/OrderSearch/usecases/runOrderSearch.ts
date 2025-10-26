@@ -1,13 +1,9 @@
 import type {Dispatch, SetStateAction} from 'react';
-import type {FoundOrderSamples} from '../../../types/sample';
-import {
-  searchOrderBySuffix,
-  extractSampleSheets,
-} from '../services/orderService';
+import {searchOrderBySuffix, buildOrderData} from '../services/orderService';
+import useOrderStore from '../../../store/orderStore';
 
 type Params = {
   suffix: string;
-  onFound: (result: FoundOrderSamples) => void;
   setError: Dispatch<SetStateAction<string | null>>;
   setLoading: Dispatch<SetStateAction<boolean>>;
   abortRef: {current: AbortController | null};
@@ -15,7 +11,6 @@ type Params = {
 
 const runOrderSearch = async ({
   suffix,
-  onFound,
   setError,
   setLoading,
   abortRef,
@@ -43,19 +38,10 @@ const runOrderSearch = async ({
       return;
     }
 
-    const samples = await extractSampleSheets(match.filePath);
+    const order = await buildOrderData(match.filePath, match.fileName);
     if (signal.aborted) return;
-    if (!samples || samples.length === 0) {
-      setError("Impossible d'ouvrir le fichier");
-      return;
-    }
 
-    onFound({
-      filePath: match.filePath,
-      fileName: match.fileName,
-      samples,
-      selectedIndex: 0,
-    });
+    useOrderStore.getState().setOrder(order);
   } catch (err: unknown) {
     if ((err as any)?.name === 'AbortError' || signal.aborted) {
       return;

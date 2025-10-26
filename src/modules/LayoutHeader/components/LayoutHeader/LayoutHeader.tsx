@@ -1,4 +1,4 @@
-import React, {useState, useRef} from 'react';
+import {useState, useRef} from 'react';
 import {View, TouchableOpacity, Text, Pressable} from 'react-native';
 import {useNavigation} from '@react-navigation/native';
 import {useCursor} from '@levpotapov/react-native-windows-cursor';

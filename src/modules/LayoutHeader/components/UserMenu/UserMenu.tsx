@@ -1,4 +1,4 @@
-import React, {useRef, useState, useEffect} from 'react';
+import {useRef, useState, useEffect} from 'react';
 import {View, Text, TouchableOpacity, Animated, Easing} from 'react-native';
 import {useCursor} from '@levpotapov/react-native-windows-cursor';
 import styles from './UserMenu.module.scss';

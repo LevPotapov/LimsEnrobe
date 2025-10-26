@@ -1,12 +1,6 @@
-import React, {useState, useEffect} from 'react';
-import {
-  View,
-  StyleSheet,
-  TouchableOpacity,
-  Text,
-  ScrollView,
-} from 'react-native';
-import {NavigationContainer, useNavigation} from '@react-navigation/native';
+import {useState, useEffect} from 'react';
+import {View, StyleSheet, Text, ScrollView} from 'react-native';
+import {NavigationContainer} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import useUserStore from './src/store/userStore';
 import {LayoutHeader} from './src/modules/LayoutHeader';
@@ -16,15 +10,6 @@ import PreviewScreen from './src/screens/PreviewScreens/PreviewScreen';
 import ActivityScreen from './src/screens/ActivityScreen/ActivityScreen';
 
 const Stack = createNativeStackNavigator();
-
-const BackButton = () => {
-  const navigation = useNavigation<any>();
-  return (
-    <TouchableOpacity onPress={() => navigation.goBack()}>
-      <Text style={{color: '#ffffff', fontSize: 20}}>←</Text>
-    </TouchableOpacity>
-  );
-};
 
 const App = (): React.JSX.Element => {
   const {isAuthenticated} = useUserStore();
@@ -51,7 +36,6 @@ const App = (): React.JSX.Element => {
           screenOptions={{
             headerShown: isAuthenticated,
             header: () => <LayoutHeader />,
-            headerLeft: () => <BackButton />,
           }}>
           <Stack.Screen
             name="Login"

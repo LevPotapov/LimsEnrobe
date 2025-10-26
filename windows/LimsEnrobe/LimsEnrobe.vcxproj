@@ -163,6 +163,9 @@
     <None Include="Assets\MaterialIcons.ttf">
       <DeploymentContent>true</DeploymentContent>
     </None>
+    <None Include="Assets\MaterialCommunityIcons.ttf">
+      <DeploymentContent>true</DeploymentContent>
+    </None>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ReactNativeWindowsTargets">

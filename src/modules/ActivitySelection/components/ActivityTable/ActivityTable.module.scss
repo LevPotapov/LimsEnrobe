@@ -11,15 +11,15 @@
   font-size: 28px;
   font-weight: 700;
   color: #20368c;
-  margin-bottom: 50px;
+  margin-bottom: 110px;
   text-align: center;
 }
 
 .grid {
   flex-direction: row;
   flex-wrap: wrap;
-  justify-content: space-around;
+  justify-content: space-between;
   align-items: flex-start;
-  max-width: 800px;
+  max-width: 720px;
   align-self: center;
 }
