@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useState} from 'react';
 import {View, Text} from 'react-native';
 import {useRoute} from '@react-navigation/native';
 import styles from './Sample.module.scss';
@@ -15,6 +15,8 @@ const Sample = () => {
 
   const {currentOrder, selectedSample, setSelectedSample, clear} =
     useOrderStore();
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+
   if (!currentOrder) return null;
 
   const sample = currentOrder.samples[selectedSample];
@@ -35,9 +37,19 @@ const Sample = () => {
   const renderActivity = () => {
     switch (activityId) {
       case 'preparation-mastic':
-        return <MasticActivity />;
+        return (
+          <MasticActivity
+            dropdownOpen={dropdownOpen}
+            setDropdownOpen={setDropdownOpen}
+          />
+        );
       case 'preparation-granulats':
-        return <GranulateActivity />;
+        return (
+          <GranulateActivity
+            dropdownOpen={dropdownOpen}
+            setDropdownOpen={setDropdownOpen}
+          />
+        );
       case 'calcination':
         return <CalcinationActivity />;
       case 'nettoyage-calci':
@@ -49,7 +61,15 @@ const Sample = () => {
 
   return (
     <View style={styles.wrapper}>
-      <View style={styles.card}>
+      <View
+        style={styles.card}
+        onStartShouldSetResponder={() => {
+          if (dropdownOpen) {
+            setDropdownOpen(false);
+            return true;
+          }
+          return false;
+        }}>
         <View style={styles.headerRow}>
           <View style={styles.headerTitles}>
             <Text style={styles.title}>Echantillon {pageNumber}</Text>

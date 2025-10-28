@@ -1,10 +1,40 @@
-import {View, Text} from 'react-native';
+import React, {useState} from 'react';
+import {View, Text, TouchableOpacity, Switch} from 'react-native';
+import {useCursor} from '@levpotapov/react-native-windows-cursor';
 import styles from './CleaningActivity.module.scss';
 
 const CleaningActivity = () => {
+  const {setPointer, setDefault} = useCursor();
+  const [calcinationChecked, setCalcinationChecked] = useState(true);
+
+  const onOk = () => {};
+
   return (
-    <View>
-      <Text>CleaningActivity</Text>
+    <View style={styles.panel}>
+      <View style={styles.switchRow}>
+        <Text style={styles.switchLabel}>Nettoyage après calcination</Text>
+        <View
+          // @ts-ignore
+          onMouseEnter={setPointer}
+          // @ts-ignore
+          onMouseLeave={setDefault}>
+          <Switch
+            value={calcinationChecked}
+            onValueChange={setCalcinationChecked}
+          />
+        </View>
+      </View>
+
+      <TouchableOpacity
+        style={styles.buttonOk}
+        onPress={onOk}
+        activeOpacity={0.8}
+        // @ts-ignore
+        onMouseEnter={setPointer}
+        // @ts-ignore
+        onMouseLeave={setDefault}>
+        <Text style={styles.buttonOkText}>OK</Text>
+      </TouchableOpacity>
     </View>
   );
 };

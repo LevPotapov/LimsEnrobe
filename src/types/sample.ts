@@ -1,6 +1,7 @@
 type SampleData = {
   filePath: string;
   fileName: string;
+  orderNumber: string;
   sheet: string;
   masticPreparation: {
     date: string | null;

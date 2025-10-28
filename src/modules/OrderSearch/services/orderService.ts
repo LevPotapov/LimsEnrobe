@@ -165,6 +165,7 @@ const buildOrderData = async (
     return {
       filePath,
       fileName,
+      orderNumber,
       sheet: name,
       masticPreparation: {
         date: getCellText(ws, 'E12'),

@@ -1,0 +1,36 @@
+.panel {
+  position: relative;
+  width: 400px;
+  align-self: center;
+}
+
+.switchRow {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+  margin-bottom: 12px;
+}
+
+.switchLabel {
+  font-size: 13px;
+  color: #20368c;
+}
+
+.buttonOk {
+  height: 44px;
+  background-color: #20368c;
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+  align-items: center;
+  justify-content: center;
+  margin-top: 50px;
+}
+
+.buttonOkText {
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+}

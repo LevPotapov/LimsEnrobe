@@ -29,12 +29,12 @@ const Switcher = ({value, onPress}: SwitcherProps) => {
 
   const backgroundColor = colorAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: ['#ffffff', '#505050'],
+    outputRange: ['#e9ecef', '#20368c'],
   });
 
   const borderColor = colorAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: ['#e0e0e0', '#505050'],
+    outputRange: ['#ccd2e0', '#20368c'],
   });
 
   const handleMouseEnter = () => {

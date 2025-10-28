@@ -42,7 +42,11 @@ const ActivityScreen = () => {
   return (
     <View style={styles.container}>
       <Text style={styles.activityTitle}>{activityTitle}</Text>
-      <Text>Contenu spécifique à cette activité sera ici.</Text>
+      <View style={styles.centeredMessageContainer}>
+        <Text style={styles.devMessage}>
+          Cette activité est en cours de développement
+        </Text>
+      </View>
     </View>
   );
 };
