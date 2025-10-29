@@ -1,10 +1,10 @@
-import {View, Text} from 'react-native';
-import styles from './PreviewScreen.scss';
+import {View} from 'react-native';
+import PreviewComponent from '../../modules/Preview/components/Preview/Preview';
 
 const PreviewScreen = () => {
   return (
-    <View>
-      <Text>Preview Screen</Text>
+    <View style={{flex: 1}}>
+      <PreviewComponent />
     </View>
   );
 };

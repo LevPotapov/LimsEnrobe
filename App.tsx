@@ -1,5 +1,5 @@
 import {useState, useEffect} from 'react';
-import {View, StyleSheet, Text, ScrollView} from 'react-native';
+import {View, StyleSheet} from 'react-native';
 import {NavigationContainer} from '@react-navigation/native';
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import useUserStore from './src/store/userStore';
@@ -13,21 +13,6 @@ const Stack = createNativeStackNavigator();
 
 const App = (): React.JSX.Element => {
   const {isAuthenticated} = useUserStore();
-  const [debugLogs, setDebugLogs] = useState<string[]>([]);
-
-  const addLog = (msg: string) => {
-    const logStr = typeof msg === 'string' ? msg : JSON.stringify(msg);
-    setDebugLogs(prev =>
-      [...prev, new Date().toISOString() + ': ' + logStr].slice(-20),
-    );
-  };
-
-  // Rendre addLog global pour usage dans tout l'app
-  (global as any).addLog = addLog;
-
-  useEffect(() => {
-    addLog('App started');
-  }, []);
 
   return (
     <View style={styles.appContainer}>
@@ -51,21 +36,6 @@ const App = (): React.JSX.Element => {
           <Stack.Screen name="Preview" component={PreviewScreen} />
         </Stack.Navigator>
       </NavigationContainer>
-      <ScrollView
-        style={{
-          position: 'absolute',
-          bottom: 0,
-          left: 0,
-          right: 0,
-          height: 150,
-          backgroundColor: '#f0f0f0',
-        }}>
-        {debugLogs.map((log, index) => (
-          <Text key={index} style={{fontSize: 12}}>
-            {log}
-          </Text>
-        ))}
-      </ScrollView>
     </View>
   );
 };

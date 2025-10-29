@@ -1,13 +1,29 @@
-import React, {useState} from 'react';
+import {useState} from 'react';
 import {View, Text, TouchableOpacity, Switch} from 'react-native';
 import {useCursor} from '@levpotapov/react-native-windows-cursor';
 import styles from './CleaningActivity.module.scss';
+import handleCleaningOk from './helpers/handleCleaningOk';
+import useOrderStore from '../../../../store/orderStore';
 
 const CleaningActivity = () => {
   const {setPointer, setDefault} = useCursor();
   const [calcinationChecked, setCalcinationChecked] = useState(true);
 
-  const onOk = () => {};
+  const onOk = () => {
+    const ok = handleCleaningOk();
+    if (ok) {
+      const {currentOrder, selectedSample, setSelectedSample, clear} =
+        useOrderStore.getState();
+      if (currentOrder) {
+        const last = currentOrder.samples.length - 1;
+        if (selectedSample >= last) {
+          clear();
+        } else {
+          setSelectedSample(selectedSample + 1);
+        }
+      }
+    }
+  };
 
   return (
     <View style={styles.panel}>

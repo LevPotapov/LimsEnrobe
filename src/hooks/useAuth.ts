@@ -2,9 +2,43 @@ import useUserStore from '../store/userStore';
 import {authService} from '../services/authService';
 import {LoginCredentials} from '../types/auth';
 
+import useOrderStore from '../store/orderStore';
+import usePreviewStore from '../store/previewStore';
+
+import useArchiveBoxStore from '../modules/Sample/store/archiveBoxStore';
+import useMasticBoxStore from '../modules/Sample/store/masticBoxStore';
+import useGranulateBoxStore from '../modules/Sample/store/granulateBoxStore';
+
+import useMasticSwitchStore from '../modules/Sample/store/masticSwitchStore';
+import useGranulateSwitchStore from '../modules/Sample/store/granulateSwitchStore';
+
 const useAuth = () => {
   const {user, isLoading, error, setUser, setLoading, setError, clearUser} =
     useUserStore();
+
+  const resetAppStores = () => {
+    try {
+      useOrderStore.getState().clear();
+    } catch {}
+    try {
+      usePreviewStore.getState().clear();
+    } catch {}
+    try {
+      useArchiveBoxStore.getState().reset();
+    } catch {}
+    try {
+      useMasticBoxStore.getState().reset();
+    } catch {}
+    try {
+      useGranulateBoxStore.getState().reset();
+    } catch {}
+    try {
+      useMasticSwitchStore.getState().clear();
+    } catch {}
+    try {
+      useGranulateSwitchStore.getState().clear();
+    } catch {}
+  };
 
   const login = async (credentials: LoginCredentials) => {
     setLoading(true);
@@ -34,6 +68,7 @@ const useAuth = () => {
     try {
       await authService.logout();
       clearUser();
+      resetAppStores();
     } catch (err) {
       setError('Logout failed');
     } finally {

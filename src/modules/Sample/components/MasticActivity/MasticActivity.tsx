@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useState, useRef, useEffect} from 'react';
 import {
   View,
   Text,
@@ -8,7 +8,12 @@ import {
   Switch,
 } from 'react-native';
 import {useCursor} from '@levpotapov/react-native-windows-cursor';
+import useOrderStore from '../../../../store/orderStore';
+import useArchiveBoxStore from '../../store/archiveBoxStore';
+import useMasticBoxStore from '../../store/masticBoxStore';
+import useCalcinationSwitchStore from '../../store/masticSwitchStore';
 import styles from './MasticActivity.module.scss';
+import handleMasticOk from './helpers/handleMasticOk';
 
 type Props = {
   dropdownOpen: boolean;
@@ -24,6 +29,9 @@ const MasticActivity = ({dropdownOpen, setDropdownOpen}: Props) => {
   const [archiveValue, setArchiveValue] = useState('');
   const [calcinationChecked, setCalcinationChecked] = useState(false);
 
+  const petriRef = useRef<TextInput | null>(null);
+  const archiveRef = useRef<TextInput | null>(null);
+
   const positionOptions = [
     {index: 1, label: "1-1'"},
     {index: 2, label: "2-2'"},
@@ -35,21 +43,118 @@ const MasticActivity = ({dropdownOpen, setDropdownOpen}: Props) => {
     {index: 8, label: "8-8'"},
   ];
 
+  const makeSampleKey = (filePath: string, sheet: string) =>
+    `${filePath}::${sheet}`;
+
+  // Предзаполнение из стора архива, стора мasticBox и стора свитчера (персистентно)
+  useEffect(() => {
+    const arch = useArchiveBoxStore.getState().archiveBox;
+    if (arch) setArchiveValue(arch);
+
+    const {currentOrder, selectedSample} = useOrderStore.getState();
+    if (currentOrder) {
+      const src = currentOrder.samples[selectedSample];
+      const key = makeSampleKey(src.filePath, src.sheet);
+      const savedCalc = useCalcinationSwitchStore.getState().get(key);
+      setCalcinationChecked(savedCalc);
+    }
+
+    const {currentBox} = useMasticBoxStore.getState();
+    if (currentBox?.code) {
+      const size = currentBox.size;
+      const positions = currentBox.positions;
+      let firstFree: number | null = null;
+      for (let i = 1; i <= size; i++) {
+        if (!positions[i]) {
+          firstFree = i;
+          break;
+        }
+      }
+      if (firstFree != null) {
+        setPetriDishValue(currentBox.code);
+        const freeLabel =
+          positionOptions.find(o => o.index === firstFree)?.label ?? "1-1'";
+        setSelectedPositionLabel(freeLabel);
+      }
+    }
+  }, []);
+
+  // Автофокус на поле петри
+  useEffect(() => {
+    const id = setTimeout(() => {
+      petriRef.current?.focus();
+    }, 0);
+    return () => clearTimeout(id);
+  }, []);
+
   const onSelectPosition = (label: string) => {
     setSelectedPositionLabel(label);
     setDropdownOpen(false);
   };
 
-  const onOk = () => {};
+  const onOk = () => {
+    const selected = positionOptions.find(
+      o => o.label === selectedPositionLabel,
+    );
+    const positionIndex = selected?.index ?? 1;
+
+    // Сохраняем состояние свитчера для текущего образца и как "последнее значение"
+    const {currentOrder, selectedSample} = useOrderStore.getState();
+    if (currentOrder) {
+      const src = currentOrder.samples[selectedSample];
+      const key = makeSampleKey(src.filePath, src.sheet);
+      useCalcinationSwitchStore.getState().set(key, calcinationChecked);
+    }
+
+    const ok = handleMasticOk({
+      petriDishValue,
+      archiveValue,
+      setPetriDishValue,
+      setArchiveValue,
+      focusPetri: () => petriRef.current?.focus(),
+      focusArchive: () => archiveRef.current?.focus(),
+      positionIndex,
+      positionOptions,
+      setSelectedPositionLabel,
+      calcinationChecked,
+    });
+
+    if (ok) {
+      setDropdownOpen(false);
+      const {currentOrder, selectedSample, setSelectedSample, clear} =
+        useOrderStore.getState();
+      if (currentOrder) {
+        const last = currentOrder.samples.length - 1;
+        if (selectedSample >= last) {
+          clear();
+        } else {
+          setSelectedSample(selectedSample + 1);
+        }
+      }
+    }
+  };
+
+  const onToggleCalcination = (value: boolean) => {
+    setCalcinationChecked(value);
+    const {currentOrder, selectedSample} = useOrderStore.getState();
+    if (!currentOrder) return;
+    const src = currentOrder.samples[selectedSample];
+    const key = makeSampleKey(src.filePath, src.sheet);
+    useCalcinationSwitchStore.getState().set(key, value);
+  };
 
   return (
     <View style={styles.panel}>
       <Text style={styles.label}>Boite de pétri</Text>
       <TextInput
+        ref={petriRef}
         style={styles.input}
         placeholder="Saisissez le numéro de la boite de pétri"
         value={petriDishValue}
         onChangeText={setPetriDishValue}
+        autoFocus
+        onSubmitEditing={onOk}
+        returnKeyType="done"
       />
 
       <Text style={styles.label}>Positions</Text>
@@ -92,10 +197,13 @@ const MasticActivity = ({dropdownOpen, setDropdownOpen}: Props) => {
 
       <Text style={styles.label}>Boite d'archivage</Text>
       <TextInput
+        ref={archiveRef}
         style={styles.input}
         placeholder="Saisissez le numéro de la boite d'archivage"
         value={archiveValue}
         onChangeText={setArchiveValue}
+        onSubmitEditing={onOk}
+        returnKeyType="done"
       />
 
       <View style={styles.switchRow}>
@@ -107,7 +215,7 @@ const MasticActivity = ({dropdownOpen, setDropdownOpen}: Props) => {
           onMouseLeave={setDefault}>
           <Switch
             value={calcinationChecked}
-            onValueChange={setCalcinationChecked}
+            onValueChange={onToggleCalcination}
           />
         </View>
       </View>

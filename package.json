@@ -20,6 +20,7 @@
     "exceljs": "^4.4.0",
     "http-status-codes": "^2.3.0",
     "ieee754": "^1.2.1",
+    "node-xlsx": "^0.24.0",
     "react": "19.0.0",
     "react-native": "0.79.0",
     "react-native-safe-area-context": "^5.6.1",
@@ -27,13 +28,14 @@
     "react-native-vector-icons": "^10.3.0",
     "react-native-windows": "^0.79.0",
     "xlsx": "https://cdn.sheetjs.com/xlsx-latest/xlsx-latest.tgz",
+    "xlsx-populate": "^1.21.0",
     "zustand": "^5.0.8",
     "zustand-persist": "^0.4.0"
   },
   "devDependencies": {
     "@babel/core": "^7.25.2",
     "@babel/preset-env": "^7.25.3",
-    "@babel/runtime": "^7.25.0",
+    "@babel/runtime": "^7.28.4",
     "@react-native-community/cli": "18.0.0",
     "@react-native-community/cli-platform-android": "18.0.0",
     "@react-native-community/cli-platform-ios": "18.0.0",

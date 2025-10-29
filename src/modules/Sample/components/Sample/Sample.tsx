@@ -39,6 +39,7 @@ const Sample = () => {
       case 'preparation-mastic':
         return (
           <MasticActivity
+            key={selectedSample}
             dropdownOpen={dropdownOpen}
             setDropdownOpen={setDropdownOpen}
           />
@@ -46,6 +47,7 @@ const Sample = () => {
       case 'preparation-granulats':
         return (
           <GranulateActivity
+            key={selectedSample}
             dropdownOpen={dropdownOpen}
             setDropdownOpen={setDropdownOpen}
           />
