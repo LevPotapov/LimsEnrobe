@@ -22,6 +22,7 @@ type Props = {
 
 const GranulateActivity = ({dropdownOpen, setDropdownOpen}: Props) => {
   const {setPointer, setDefault} = useCursor();
+  const selectedSample = useOrderStore(state => state.selectedSample);
 
   const [petriDishValue, setPetriDishValue] = useState('');
   const [selectedPositionLabel, setSelectedPositionLabel] =
@@ -44,12 +45,37 @@ const GranulateActivity = ({dropdownOpen, setDropdownOpen}: Props) => {
   useEffect(() => {
     const {currentOrder, selectedSample} = useOrderStore.getState();
 
-    // Prefill switch from store (persisted)
+    // Determine trial number: check if test1 is filled to determine trial
+    let currentTrial: 1 | 2 = 1;
     if (currentOrder) {
+      const src = currentOrder.samples[selectedSample];
+      const preview = usePreviewStore.getState();
+      const existing = preview.samples.find(
+        s => s.filePath === src.filePath && s.sheet === src.sheet,
+      );
+      const test1Filled =
+        !!existing?.granulatePreparation?.test1?.petriDish ||
+        !!existing?.granulatePreparation?.test1?.positions;
+      const test2Filled =
+        !!existing?.granulatePreparation?.test2?.petriDish ||
+        !!existing?.granulatePreparation?.test2?.positions;
+
+      if (test1Filled && !test2Filled) {
+        currentTrial = 2;
+      } else {
+        currentTrial = 1;
+      }
+    }
+    setTrial(currentTrial);
+
+    // Prefill switch from store (persisted) - only for trial 1
+    if (currentOrder && currentTrial === 1) {
       const src = currentOrder.samples[selectedSample];
       const key = makeSampleKey(src.filePath, src.sheet);
       const saved = useGranulateSwitchStore.getState().get(key);
       setSwitchChecked(saved);
+    } else {
+      setSwitchChecked(false);
     }
 
     // Prefill petri from granulateBoxStore (last not full)
@@ -71,23 +97,6 @@ const GranulateActivity = ({dropdownOpen, setDropdownOpen}: Props) => {
         setSelectedPositionLabel(freeLabel);
       }
     }
-
-    // Determine trial number: only sample 0 requires two trials
-    if (currentOrder) {
-      const src = currentOrder.samples[selectedSample];
-      const preview = usePreviewStore.getState();
-      const existing = preview.samples.find(
-        s => s.filePath === src.filePath && s.sheet === src.sheet,
-      );
-      if (selectedSample === 0) {
-        const test1Filled =
-          !!existing?.granulatePreparation?.test1?.petriDish ||
-          !!existing?.granulatePreparation?.test1?.positions;
-        setTrial(test1Filled ? 2 : 1);
-      } else {
-        setTrial(1);
-      }
-    }
   }, []);
 
   useEffect(() => {
@@ -95,7 +104,65 @@ const GranulateActivity = ({dropdownOpen, setDropdownOpen}: Props) => {
       petriRef.current?.focus();
     }, 0);
     return () => clearTimeout(id);
-  }, []);
+  }, [trial]);
+
+  useEffect(() => {
+    const {currentOrder} = useOrderStore.getState();
+    if (!currentOrder) return;
+
+    const src = currentOrder.samples[selectedSample];
+    const preview = usePreviewStore.getState();
+    const existing = preview.samples.find(
+      s => s.filePath === src.filePath && s.sheet === src.sheet,
+    );
+
+    const test1Filled =
+      !!existing?.granulatePreparation?.test1?.petriDish ||
+      !!existing?.granulatePreparation?.test1?.positions;
+    const test2Filled =
+      !!existing?.granulatePreparation?.test2?.petriDish ||
+      !!existing?.granulatePreparation?.test2?.positions;
+
+    if (test1Filled && !test2Filled) {
+      setTrial(2);
+    } else {
+      setTrial(1);
+    }
+  }, [selectedSample]);
+
+  useEffect(() => {
+    if (trial === 2) {
+      setSwitchChecked(false);
+
+      // Prefill box code and position when switching to trial 2
+      const {currentBox} = useGranulateBoxStore.getState();
+      if (currentBox?.code && !petriDishValue) {
+        setPetriDishValue((currentBox.code ?? '').toUpperCase());
+        const size = currentBox.size;
+        const positions = currentBox.positions;
+        let firstFree: number | null = null;
+        for (let i = 1; i <= size; i++) {
+          if (!positions[i]) {
+            firstFree = i;
+            break;
+          }
+        }
+        if (firstFree != null) {
+          const freeLabel =
+            positionOptions.find(o => o.index === firstFree)?.label ?? '1-2';
+          setSelectedPositionLabel(freeLabel);
+        }
+      }
+    } else if (trial === 1) {
+      const {currentOrder} = useOrderStore.getState();
+      if (currentOrder) {
+        const src = currentOrder.samples[selectedSample];
+        const key = makeSampleKey(src.filePath, src.sheet);
+        const saved = useGranulateSwitchStore.getState().get(key);
+        setSwitchChecked(saved);
+      }
+    }
+  }, [trial, selectedSample]);
 
   const onSelectPosition = (label: string) => {
     setSelectedPositionLabel(label);
@@ -116,6 +183,7 @@ const GranulateActivity = ({dropdownOpen, setDropdownOpen}: Props) => {
       positionOptions,
       setSelectedPositionLabel,
       trial,
+      switchChecked: trial === 1 ? switchChecked : false,
     });
 
     if (!ok) return;
@@ -125,13 +193,29 @@ const GranulateActivity = ({dropdownOpen, setDropdownOpen}: Props) => {
     const {currentOrder, selectedSample, setSelectedSample, clear} =
       useOrderStore.getState();
 
-    // If first sample and first trial -> move to trial 2 and prefill next free position
-    if (currentOrder && selectedSample === 0 && trial === 1) {
+    if (!currentOrder) return;
+
+    // Check if we just completed test1 -> move to trial 2
+    const src = currentOrder.samples[selectedSample];
+    const preview = usePreviewStore.getState();
+    const existing = preview.samples.find(
+      s => s.filePath === src.filePath && s.sheet === src.sheet,
+    );
+    const test1Filled =
+      !!existing?.granulatePreparation?.test1?.petriDish ||
+      !!existing?.granulatePreparation?.test1?.positions;
+    const test2Filled =
+      !!existing?.granulatePreparation?.test2?.petriDish ||
+      !!existing?.granulatePreparation?.test2?.positions;
+
+    // If we just completed test1 and test2 is not filled, move to trial 2
+    if (trial === 1 && test1Filled && !test2Filled) {
       setTrial(2);
 
-      // Prefill next free position from box
+      // Prefill box code and next free position from box
       const {currentBox} = useGranulateBoxStore.getState();
       if (currentBox?.code) {
+        setPetriDishValue((currentBox.code ?? '').toUpperCase());
         const size = currentBox.size;
         const positions = currentBox.positions;
         let firstFree: number | null = null;
@@ -146,22 +230,23 @@ const GranulateActivity = ({dropdownOpen, setDropdownOpen}: Props) => {
             positionOptions.find(o => o.index === firstFree)?.label ?? '1-2';
           setSelectedPositionLabel(freeLabel);
         }
+      } else {
+        setPetriDishValue('');
       }
       return;
     }
 
     // Otherwise go to next sample or back to search
-    if (currentOrder) {
-      const last = currentOrder.samples.length - 1;
-      if (selectedSample >= last) {
-        clear();
-      } else {
-        setSelectedSample(selectedSample + 1);
-      }
+    const last = currentOrder.samples.length - 1;
+    if (selectedSample >= last) {
+      clear();
+    } else {
+      setSelectedSample(selectedSample + 1);
     }
   };
 
   const onToggleSwitch = (value: boolean) => {
+    if (trial !== 1) return;
     setSwitchChecked(value);
     const {currentOrder, selectedSample} = useOrderStore.getState();
     if (!currentOrder) return;
@@ -224,16 +309,18 @@ const GranulateActivity = ({dropdownOpen, setDropdownOpen}: Props) => {
         )}
       </View>
 
-      <View style={styles.switchRow}>
-        <Text style={styles.switchLabel}>Nettoyage après calcination</Text>
-        <View
-          // @ts-ignore
-          onMouseEnter={setPointer}
-          // @ts-ignore
-          onMouseLeave={setDefault}>
-          <Switch value={switchChecked} onValueChange={onToggleSwitch} />
+      {trial === 1 && (
+        <View style={styles.switchRow}>
+          <Text style={styles.switchLabel}>Nettoyage après calcination</Text>
+          <View
+            // @ts-ignore
+            onMouseEnter={setPointer}
+            // @ts-ignore
+            onMouseLeave={setDefault}>
+            <Switch value={switchChecked} onValueChange={onToggleSwitch} />
+          </View>
         </View>
-      </View>
+      )}
 
       <TouchableOpacity
         style={styles.buttonOk}

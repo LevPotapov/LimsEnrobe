@@ -31,13 +31,13 @@ const mapPosition = (val: string | null): string | null => {
   if (!val) return null;
   switch (val) {
     case '1-2':
-      return '1-1&apos;'; // 1-1'
+      return "1-1'"; // 1-1'
     case '3-4':
-      return '2-2&apos;'; // 2-2'
+      return "2-2'"; // 2-2'
     case '5-6':
-      return '3-3&apos;'; // 3-3'
+      return "3-3'"; // 3-3'
     case '7-8':
-      return '4-4&apos;'; // 4-4'
+      return "4-4'"; // 4-4'
     default:
       return val;
   }
@@ -53,16 +53,25 @@ const setCell = (
   if (val == null || val === '') return;
   const cell = sheet.cell(addr);
   let cellValue: any = val;
-  if (isTextPrefix) {
-    cellValue = `'${cellValue}`;
-  }
+
   if (isDate) {
     const date = new Date(val);
     if (!isNaN(date.getTime())) {
       cellValue = date;
+      cell.value(cellValue);
+      return;
     }
   }
-  cell.value(cellValue);
+
+  if (isTextPrefix) {
+    // Set cell format to text to preserve values with apostrophes
+    // For dropdown lists, values must match exactly
+    cell.style('numberFormat', '@');
+    // Set value as string directly to ensure exact match with dropdown options
+    cell.value(String(cellValue));
+  } else {
+    cell.value(cellValue);
+  }
 };
 
 const savePreview = async (samples: SampleData[]): Promise<void> => {

@@ -1,5 +1,5 @@
 const SEARCH_ROOTS: string[] = [
-  'd:\\downloads',
+  'C:\\Program Files\\LimsEnrobe\\examples',
   'sharepoint://orders', // stub SharePoint (placeholder)
 ];
 

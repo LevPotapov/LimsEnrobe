@@ -16,6 +16,7 @@ type Params = {
   setSelectedPositionLabel: (label: string) => void;
 
   trial: number; // 1 или 2
+  switchChecked: boolean;
 };
 
 const createEmptyPositions = (size: number): Record<number, boolean> => {
@@ -35,6 +36,7 @@ const handleGranulateOk = ({
   positionOptions,
   setSelectedPositionLabel,
   trial,
+  switchChecked,
 }: Params): boolean => {
   const petriUpper = petriDishValue.trim().toUpperCase();
 
@@ -140,6 +142,8 @@ const handleGranulateOk = ({
     s => s.filePath === src.filePath && s.sheet === src.sheet,
   );
 
+  const shouldUpdateCleaning = trial === 1 && switchChecked;
+
   if (existing) {
     const updated =
       trial === 1
@@ -154,6 +158,12 @@ const handleGranulateOk = ({
                 positions: null,
               },
             },
+            postCalcinationCleaning: shouldUpdateCleaning
+              ? {date: nowIso, operator: operatorUpper}
+              : existing.postCalcinationCleaning ?? {
+                  date: null,
+                  operator: null,
+                },
           }
         : {
             ...existing,
@@ -187,12 +197,37 @@ const handleGranulateOk = ({
         positions: null,
       },
       calcination: {date: null, operator: null},
-      postCalcinationCleaning: {date: null, operator: null},
+      postCalcinationCleaning: shouldUpdateCleaning
+        ? {date: nowIso, operator: operatorUpper}
+        : {date: null, operator: null},
       granulatePreparation: {
         date: nowIso,
         operator: operatorUpper,
         test1: {petriDish: petriUpper, positions: positionLabel},
         test2: {petriDish: null, positions: null},
+      },
+    };
+    usePreviewStore.getState().add(newSample);
+  } else if (trial === 2) {
+    const newSample = {
+      filePath: src.filePath,
+      fileName: src.fileName,
+      orderNumber: src.orderNumber,
+      sheet: src.sheet,
+      masticPreparation: {
+        date: null,
+        operator: null,
+        archiveBox: null,
+        petriDish: null,
+        positions: null,
+      },
+      calcination: {date: null, operator: null},
+      postCalcinationCleaning: {date: null, operator: null},
+      granulatePreparation: {
+        date: nowIso,
+        operator: operatorUpper,
+        test1: {petriDish: null, positions: null},
+        test2: {petriDish: petriUpper, positions: positionLabel},
       },
     };
     usePreviewStore.getState().add(newSample);

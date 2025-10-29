@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useState} from 'react';
 import {View, Text, TouchableOpacity, Alert, ScrollView} from 'react-native';
 import {useCursor} from '@levpotapov/react-native-windows-cursor';
 import styles from './Preview.module.scss';
@@ -14,6 +14,7 @@ const Preview: React.FC = () => {
 
   const navigation = useNavigation<any>();
   const samples = usePreviewStore(s => s.samples);
+  const [isSaving, setIsSaving] = useState(false);
 
   const isEmpty = !samples || samples.length === 0;
 
@@ -23,6 +24,7 @@ const Preview: React.FC = () => {
       return;
     }
 
+    setIsSaving(true);
     try {
       await savePreview(samples);
       Alert.alert('Succès', 'Les modifications ont été appliquées.');
@@ -39,6 +41,8 @@ const Preview: React.FC = () => {
         msg = JSON.stringify(err);
       }
       Alert.alert('Erreur', "Échec de l'enregistrement: " + msg);
+    } finally {
+      setIsSaving(false);
     }
   };
 
@@ -68,6 +72,7 @@ const Preview: React.FC = () => {
           style={styles.saveButton}
           onPress={handleSave}
           activeOpacity={0.85}
+          disabled={isSaving}
           // @ts-ignore
           onMouseEnter={setPointer}
           // @ts-ignore
@@ -75,6 +80,16 @@ const Preview: React.FC = () => {
           <Text style={styles.saveButtonText}>Sauvegarder</Text>
         </TouchableOpacity>
       </View>
+
+      {isSaving && (
+        <View style={styles.overlay}>
+          <View style={styles.loadingMessageContainer}>
+            <Text style={styles.loadingMessage}>
+              Veuillez patienter, enregistrement en cours...
+            </Text>
+          </View>
+        </View>
+      )}
     </View>
   );
 };
