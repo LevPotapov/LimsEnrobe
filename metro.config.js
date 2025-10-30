@@ -4,22 +4,32 @@ const fs = require('fs');
 const path = require('path');
 const exclusionList = require('metro-config/src/defaults/exclusionList');
 
+// react-native-windows root
 const rnwPath = fs.realpathSync(
   path.resolve(require.resolve('react-native-windows/package.json'), '..'),
 );
 
+// Optional parent node_modules (exists in monorepos)
+const parentNodeModules = path.resolve(__dirname, '..', 'node_modules');
+
 const config = {
-  watchFolders: [path.resolve(__dirname, '..', 'node_modules')],
+  // Avoid watching a non-existent parent node_modules (prevents ENOENT)
+  watchFolders: fs.existsSync(parentNodeModules) ? [parentNodeModules] : [],
   resolver: {
     blockList: exclusionList([
+      // Exclude local Windows build artifacts
       new RegExp(
         `${path.resolve(__dirname, 'windows').replace(/[/\\]/g, '/')}.*`,
       ),
+      // Exclude RNW build/target
       new RegExp(`${rnwPath}/build/.*`),
       new RegExp(`${rnwPath}/target/.*`),
       /.*\.ProjectImports\.zip/,
+      // Explicitly exclude parent node_modules to prevent watcher errors
+      new RegExp(`${parentNodeModules.replace(/[/\\]/g, '/')}.*`),
     ]),
     sourceExts: ['jsx', 'js', 'ts', 'tsx', 'json', 'scss', 'sass'],
+    // Polyfills for Node core modules used by libs (xlsx-populate, etc.)
     extraNodeModules: {
       fs: require.resolve('@dr.pogodin/react-native-fs'),
       assert: require.resolve('assert/'),
@@ -28,6 +38,7 @@ const config = {
       constants: require.resolve('constants-browserify'),
       crypto: require.resolve('crypto-browserify'),
       buffer: require.resolve('buffer/'),
+      events: require.resolve('events/'),
       '@babel/runtime': path.resolve(
         __dirname,
         'node_modules',
@@ -35,6 +46,7 @@ const config = {
         'runtime',
       ),
     },
+    // Force-resolve some modules as source files (Metro compatibility)
     resolveRequest: (context, moduleName, platform) => {
       if (moduleName === 'crypto') {
         return {
